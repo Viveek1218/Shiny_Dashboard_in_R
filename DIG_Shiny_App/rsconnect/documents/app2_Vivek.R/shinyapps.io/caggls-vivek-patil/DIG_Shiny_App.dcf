@@ -1,0 +1,14 @@
+name: DIG_Shiny_App
+title: DIG_Shiny_App
+username: caggls-vivek-patil
+account: caggls-vivek-patil
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18544790
+appGuid:
+bundleId: 12882274
+url: https://caggls-vivek-patil.shinyapps.io/DIG_Shiny_App/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: app.R
