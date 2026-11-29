@@ -60,7 +60,7 @@ ui <- dashboardPage(
   dashboardBody(
     tabItems(
       
-      # Overview Tab
+      # Overview Tab------------------------------------------------------------
       tabItem(tabName = "overview", h1("Study Overview"),
               
               fluidRow(valueBoxOutput("box_total", width = 4),
@@ -91,7 +91,7 @@ ui <- dashboardPage(
               ), # End Overview Tab
       
       
-      # Baseline Characteristics Tab
+      # Baseline Characteristics Tab--------------------------------------------
       tabItem(tabName = "baselines", h2("Baseline Characteristics"),
               
               fluidRow(box(title = "Select Variable", width = 4,
@@ -117,7 +117,7 @@ ui <- dashboardPage(
           ), # End Baselines Tab
     
       
-    # Clinical Outcomes tab
+    # Clinical Outcomes tab-----------------------------------------------------
     tabItem(tabName = "outcomes", h2("Clinical Outcomes by Treatment"),
             
             fluidRow(box(title = "Outcome Options", width = 4, 
@@ -146,7 +146,7 @@ ui <- dashboardPage(
             ), # End Clinical Outcomes Tab
     
     
-    # Survival Tab
+    # Survival Tab--------------------------------------------------------------
     tabItem(tabName = "survival", h2("Cumulative Mortality Risk Over Time"),
             
             fluidRow(box(title = "Survival Settings", width = 4,
@@ -165,7 +165,27 @@ ui <- dashboardPage(
             fluidRow(box(title = "Yearly Mortality Risk Milestones", width = 12,
                          tableOutput("surv_table"))
                      )
-            ) # End survival tab
+            ), # End survival tab
+    
+    
+    # Blood Pressure tab--------------------------------------------------------
+    tabItem(tabName = "bp", h2("Systolic vs Diastolic Blood Pressure"),
+            fluidRow(box(title = "Plot Options", width = 4,
+                         selectInput("bp_color", "Color Points By:",
+                                     choices = c("HYPERTEN", "TRTMT", "SEX")),
+                  checkboxInput("show_lm", "Show Linear Trend Line", value = TRUE),
+                  p("Note: Because patient records were shuffled within treatment arms for privacy, the correlation between systolic and diastolic BP is near zero.")
+              ),
+              
+              box(title = "Scatter Plot", width = 8,
+                  plotOutput("bp_plot", height = "350px"))
+              ),
+            
+            fluidRow(box(title = "Correlation by Group", width = 12,
+                         tableOutput("bp_table"))
+                     )
+            
+            ) # End blood pressure tab
     
     ) # End tab_Items
     
@@ -198,7 +218,6 @@ server <- function(input, output) {
   })
   
 
-
   
 # Value boxes for Overview tab
 
@@ -220,7 +239,7 @@ output$box_hosp <- renderValueBox({
 })
 
 
-# Bar plot for treatment groups (Tab 1)
+# Bar plot for treatment groups (Tab 1)-----------------------------------------
 output$overview_plot <- renderPlot({
   ggplot(filtered_df(), aes(x = TRTMT, fill = TRTMT)) +
     geom_bar() +
@@ -240,7 +259,7 @@ output$overview_table <- renderTable({
 })
 
 
-# Tab 2: Boxplot
+# Tab 2: Boxplot----------------------------------------------------------------
 output$base_plot <- renderPlot({
   ggplot(filtered_df(), aes_string(x = input$base_group, y = input$base_var, fill = input$base_group)) +
     geom_boxplot() +
@@ -258,7 +277,7 @@ output$base_table <- renderTable({filtered_df() %>%
   })
 
 
-# Tab 3: Outcome stacked bar plot
+# Tab 3: Outcome stacked bar plot-----------------------------------------------
 output$outcome_plot <- renderPlot({
   p <- ggplot(filtered_df(), aes_string(x = "TRTMT", fill = input$outcome_var)) +
     geom_bar(position = "fill", color = "black") +
@@ -279,7 +298,7 @@ output$outcome_table <- renderTable({filtered_df() %>%
 })
 
 
-# Tab 4: Kaplan-Meier Survival / Mortality Risk
+# Tab 4: Kaplan-Meier Survival / Mortality Risk---------------------------------
 output$surv_plot <- renderPlot({
   df <- filtered_df()
   form <- as.formula(paste("Surv(Month, DEATH == 'Death') ~", input$surv_group))
@@ -315,7 +334,28 @@ output$surv_table <- renderTable({df <- filtered_df()
 })
 
 
-}
+# Tab 5: Blood pressure scatter plot--------------------------------------------
+output$bp_plot <- renderPlot({
+  req(input$bp_color, !is.null(input$show_lm))  # Waits until inputs exist
+  
+  ggplot(filtered_df(), aes_string(x = "DIABP", y = "SYSBP", color = input$bp_color)) +
+    geom_point(alpha = 0.4) +
+    facet_wrap(~ TRTMT) +
+    labs(x = "Diastolic BP (mmHg)", y = "Systolic BP (mmHg)") +
+    if (isTRUE(input$show_lm)) geom_smooth(method = "lm", se = FALSE)
+})
+
+
+# Tab 5: Correlation table
+output$bp_table <- renderTable({
+  filtered_df() %>%
+    filter(!is.na(HYPERTEN)) %>%
+    group_by(TRTMT, HYPERTEN) %>%
+    summarise(Correlation = round(cor(SYSBP, DIABP, use = "complete.obs"), 4),
+              .groups = "drop")
+  })
+
+} # End server
 
 
 
