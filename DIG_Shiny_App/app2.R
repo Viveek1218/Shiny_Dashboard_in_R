@@ -254,7 +254,7 @@ output$overview_plot <- renderPlot({
 output$overview_table <- renderTable({
   filtered_df() %>%
     group_by(TRTMT) %>%
-    summarise(Count = n(), Percentage = round((n() / nrow(filtered_df())) * 100, 1)) %>%
+    summarise(Count = n(), Percentage = round((n() / nrow(filtered_df())) * 100, 2)) %>%
     rename("Treatment Group" = TRTMT)
 })
 
