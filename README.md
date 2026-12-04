@@ -5,6 +5,8 @@
 This project is an interactive R Shiny dashboard developed to explore data from the Digitalis Investigation Group (DIG) clinical trial.
 The dashboard allows users to examine patient characteristics, clinical outcomes, survival probabilities, and blood pressure relationships.
 
+**Live App:** [https://caggls-vivek-patil.shinyapps.io/DIG_Shiny_App/]
+
 ## Technologies Used
 
 - R
